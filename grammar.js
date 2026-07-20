@@ -216,6 +216,7 @@ module.exports = grammar({
     '"',
     '\'',
     '`',
+    $.glob_qualifier_arg,
     $.__error_recovery,
   ],
 
@@ -250,13 +251,17 @@ module.exports = grammar({
       optional($._terminator),
     )),
 
-    // Zsh glob qualifiers: (.) (/) (*) etc.
-    // FIXME: these qualifiers need extending to deal with
-    //
+    // Zsh glob qualifiers: (.) (/) (*) etc., plus qualifiers that take a
+    // delimited string argument: e/f/u/g/P. The delimiter is any punctuation
+    // character; `[` `{` `<` `(` pair with `]` `}` `>` `)`, else the char
+    // matches itself (handled by the external glob_qualifier_arg scanner).
     zsh_glob_qualifier: $ => seq(
-      '(', 
+      '(',
       optional(token.immediate('#q')),
-      token.immediate(/[./*@=p%\-^rwxugoaLkamcFNDMsShHbBfFdcaAtImCYoOnPqUGzZ+\d]+/),
+      repeat1(choice(
+        token.immediate(/[./*@=p%\-^rwxugoaLkamcFNDMsShHbBfFdcaAtImCYoOnPqUGzZ+\d]/),
+        field('arg', $.glob_qualifier_arg),
+      )),
       ')',
     ),
 

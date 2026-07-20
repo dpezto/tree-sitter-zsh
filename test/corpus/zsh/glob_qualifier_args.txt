@@ -1,0 +1,126 @@
+================================================================================
+Glob qualifier - e qualifier with colon-delimited code
+================================================================================
+
+print *(e:code:)
+
+---
+
+(program
+  (command
+    name: (command_name
+      (word))
+    argument: (glob_pattern
+      qualifier: (zsh_glob_qualifier
+        arg: (glob_qualifier_arg)))))
+
+================================================================================
+Glob qualifier - e qualifier with paired-bracket delimiter
+================================================================================
+
+print *(e[code])
+
+---
+
+(program
+  (command
+    name: (command_name
+      (word))
+    argument: (glob_pattern
+      qualifier: (zsh_glob_qualifier
+        arg: (glob_qualifier_arg)))))
+
+================================================================================
+Glob qualifier - f qualifier with mode sub-spec
+================================================================================
+
+print *(f:gu+w,o-rx:)
+
+---
+
+(program
+  (command
+    name: (command_name
+      (word))
+    argument: (glob_pattern
+      qualifier: (zsh_glob_qualifier
+        arg: (glob_qualifier_arg)))))
+
+================================================================================
+Glob qualifier - u qualifier with paired-bracket delimiter
+================================================================================
+
+print *(u[foo])
+
+---
+
+(program
+  (command
+    name: (command_name
+      (word))
+    argument: (glob_pattern
+      qualifier: (zsh_glob_qualifier
+        arg: (glob_qualifier_arg)))))
+
+================================================================================
+Glob qualifier - g qualifier with colon delimiter
+================================================================================
+
+print *(g:grp:)
+
+---
+
+(program
+  (command
+    name: (command_name
+      (word))
+    argument: (glob_pattern
+      qualifier: (zsh_glob_qualifier
+        arg: (glob_qualifier_arg)))))
+
+================================================================================
+Glob qualifier - P qualifier prepend string
+================================================================================
+
+print *(P:pre:)
+
+---
+
+(program
+  (command
+    name: (command_name
+      (word))
+    argument: (glob_pattern
+      qualifier: (zsh_glob_qualifier
+        arg: (glob_qualifier_arg)))))
+
+================================================================================
+Glob qualifier - simple qualifiers combined with a delimited argument
+================================================================================
+
+print *(.Lm+5u:foo:)
+
+---
+
+(program
+  (command
+    name: (command_name
+      (word))
+    argument: (glob_pattern
+      qualifier: (zsh_glob_qualifier
+        arg: (glob_qualifier_arg)))))
+
+================================================================================
+Glob qualifier - numeric uid stays a plain qualifier (no delimited arg)
+================================================================================
+
+print *(u123)
+
+---
+
+(program
+  (command
+    name: (command_name
+      (word))
+    argument: (glob_pattern
+      qualifier: (zsh_glob_qualifier))))

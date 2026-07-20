@@ -110,10 +110,26 @@
           ]
         },
         {
-          "type": "IMMEDIATE_TOKEN",
+          "type": "REPEAT1",
           "content": {
-            "type": "PATTERN",
-            "value": "[./*@=p%\\-^rwxugoaLkamcFNDMsShHbBfFdcaAtImCYoOnPqUGzZ+\\d]+"
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "IMMEDIATE_TOKEN",
+                "content": {
+                  "type": "PATTERN",
+                  "value": "[./*@=p%\\-^rwxugoaLkamcFNDMsShHbBfFdcaAtImCYoOnPqUGzZ+\\d]"
+                }
+              },
+              {
+                "type": "FIELD",
+                "name": "arg",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "glob_qualifier_arg"
+                }
+              }
+            ]
           }
         },
         {
@@ -12592,6 +12608,10 @@
     {
       "type": "STRING",
       "value": "`"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "glob_qualifier_arg"
     },
     {
       "type": "SYMBOL",

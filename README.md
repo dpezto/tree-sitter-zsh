@@ -14,11 +14,6 @@ Zsh grammar for [tree-sitter](https://github.com/tree-sitter/tree-sitter).
 > which has been archived, but rather a complete reworking starting
 > from the bash grammar.
 
-### Known issues:
- 
-Glob qualifier delimeters for 's::' and 'n::' and 'b::' must be ':' rather
-than arbitrary paired chars.
-
 ## Installation
 
 For neovim, add the following to your config 

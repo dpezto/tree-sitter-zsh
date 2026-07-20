@@ -4891,7 +4891,18 @@
   {
     "type": "zsh_glob_qualifier",
     "named": true,
-    "fields": {}
+    "fields": {
+      "arg": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "glob_qualifier_arg",
+            "named": true
+          }
+        ]
+      }
+    }
   },
   {
     "type": "!",
@@ -5309,6 +5320,10 @@
   {
     "type": "g",
     "named": false
+  },
+  {
+    "type": "glob_qualifier_arg",
+    "named": true
   },
   {
     "type": "heredoc_content",

@@ -62,6 +62,7 @@ enum TokenType {
     DOUBLE_QUOTE,
     SINGLE_QUOTE,
     BACKTICK,
+    GLOB_QUALIFIER_ARG,
     ERROR_RECOVERY,
 };
 
@@ -118,6 +119,7 @@ const char *TokenNames[] = {
     "DOUBLE_QUOTE",
     "SINGLE_QUOTE",
     "BACKTICK",
+    "GLOB_QUALIFIER_ARG",
     "ERROR_RECOVERY",
 };
 #endif
@@ -703,6 +705,50 @@ static bool scan(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
     // FIXME: newline handling and exited string handling should go
     bool was_just_newline = scanner->just_newline;
     scanner->just_newline = false;
+
+    // Delimited argument to a glob qualifier: e/f/u/g/P followed by a delimited
+    // string, e.g. (e:code:), (f:gu+w,o-rx:), (u[foo]). The scanner owns the whole
+    // "letter + delimiter + content + close" decision because the letter is context
+    // sensitive: `u:foo:` is a user-name arg while `u123`/`f70` are plain numeric
+    // qualifier chars. The char after the letter is the delimiter; `[` `{` `<` `(`
+    // pair with `]` `}` `>` `)`, any other punctuation matches itself; a backslash
+    // quotes the delimiter. Alphanumerics are not delimiters, so numeric forms roll
+    // back to the plain char-class path.
+    if (valid_symbols[GLOB_QUALIFIER_ARG] && !in_error_recovery(valid_symbols)) {
+        int32_t letter = lexer->lookahead;
+        if (letter == 'e' || letter == 'f' || letter == 'u' ||
+            letter == 'g' || letter == 'P') {
+            advance(lexer); // consume the qualifier letter
+            int32_t open = lexer->lookahead;
+            if (open != 0 && !iswspace(open) && !iswalnum(open) && open != ')') {
+                int32_t close;
+                switch (open) {
+                    case '[': close = ']'; break;
+                    case '{': close = '}'; break;
+                    case '<': close = '>'; break;
+                    case '(': close = ')'; break;
+                    default:  close = open;  break;
+                }
+                advance(lexer); // consume opening delimiter
+                while (!lexer->eof(lexer) && lexer->lookahead != '\n') {
+                    if (lexer->lookahead == '\\') {
+                        advance(lexer);
+                        if (!lexer->eof(lexer)) advance(lexer);
+                        continue;
+                    }
+                    if (lexer->lookahead == close) {
+                        advance(lexer); // consume closing delimiter
+                        lexer->mark_end(lexer);
+                        lexer->result_symbol = GLOB_QUALIFIER_ARG;
+                        return true;
+                    }
+                    advance(lexer);
+                }
+            }
+            // no valid delimited arg: fall through; without mark_end the letter is
+            // rolled back so the plain char-class path lexes it instead.
+        }
+    }
 
     if ((valid_symbols[CONCAT] || valid_symbols[CONCAT_REGEX]) &&
         !in_error_recovery(valid_symbols)) {
